@@ -541,12 +541,12 @@ class BusWorkerTests(unittest.TestCase):
         self.assertLessEqual(elapsed, 1.5)
         self.assertGreaterEqual(sleep.call_count, 1)
 
-    # DeepSeek audit A1 — payload root confinement
+    # Payload paths must stay within the configured directory.
     def test_payload_path_raises_when_root_unset(self):
         # Keep inherited Git configuration intact for later subprocess tests.
         with patch.object(bus_worker.os, "environ", {}):
             with self.assertRaises(bus_worker.WorkerFailure) as raised:
-                bus_worker._payload_path("file:///F:/tmp/payload.json")
+                bus_worker._payload_path((ROOT / "payload.json").as_uri())
         self.assertEqual(raised.exception.reason, "payload_root_unset")
 
     def test_payload_path_raises_when_outside_root(self):
