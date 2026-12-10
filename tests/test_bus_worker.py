@@ -543,7 +543,8 @@ class BusWorkerTests(unittest.TestCase):
 
     # DeepSeek audit A1 — payload root confinement
     def test_payload_path_raises_when_root_unset(self):
-        with patch.dict("os.environ", {}, clear=True):
+        # Keep inherited Git configuration intact for later subprocess tests.
+        with patch.object(bus_worker.os, "environ", {}):
             with self.assertRaises(bus_worker.WorkerFailure) as raised:
                 bus_worker._payload_path("file:///F:/tmp/payload.json")
         self.assertEqual(raised.exception.reason, "payload_root_unset")
@@ -551,7 +552,7 @@ class BusWorkerTests(unittest.TestCase):
     def test_payload_path_raises_when_outside_root(self):
         root = ROOT
         outside = root.parent / "definitely-outside.json"
-        with patch.dict("os.environ", {bus_worker.PAYLOAD_ROOT_ENV: str(root)}):
+        with patch.object(bus_worker.os, "environ", {bus_worker.PAYLOAD_ROOT_ENV: str(root)}):
             with self.assertRaises(bus_worker.WorkerFailure) as raised:
                 bus_worker._payload_path(f"file:///{outside.as_posix()}")
         self.assertEqual(raised.exception.reason, "payload_outside_root")
@@ -559,7 +560,7 @@ class BusWorkerTests(unittest.TestCase):
     def test_payload_path_accepts_path_inside_root(self):
         root = ROOT
         inside = root / "payload.json"
-        with patch.dict("os.environ", {bus_worker.PAYLOAD_ROOT_ENV: str(root)}):
+        with patch.object(bus_worker.os, "environ", {bus_worker.PAYLOAD_ROOT_ENV: str(root)}):
             resolved = bus_worker._payload_path(f"file:///{inside.as_posix()}")
         self.assertEqual(resolved, inside.resolve())
 
